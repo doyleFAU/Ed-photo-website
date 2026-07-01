@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "../lib/gsap";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   galleryImages,
   galleryCategories,
@@ -18,12 +17,11 @@ function categoryFromParams(params: URLSearchParams): GalleryCategory {
 }
 
 export function GalleryPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [filter, setFilter] = useState<GalleryCategory>(() =>
-    categoryFromParams(searchParams),
-  );
+  const location = useLocation();
+  const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+
+  const filter = categoryFromParams(new URLSearchParams(location.search));
 
   const filtered =
     filter === "all"
@@ -31,55 +29,15 @@ export function GalleryPage() {
       : galleryImages.filter((img) => img.category === filter);
 
   useEffect(() => {
-    setFilter(categoryFromParams(searchParams));
-  }, [searchParams]);
-
-  useEffect(() => {
     window.scrollTo(0, 0);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
-  }, []);
-
-  useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid || prefersReducedMotion()) return;
-
-    const cards = grid.querySelectorAll("[data-grid-item]");
-    if (!cards.length) return;
-
-    const tween = gsap.fromTo(
-      cards,
-      { opacity: 0, y: 28 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        stagger: 0.05,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: grid,
-          start: "top 85%",
-        },
-      },
-    );
-
-    const fallback = window.setTimeout(() => {
-      gsap.set(cards, { clearProps: "opacity,transform" });
-    }, 1000);
-
-    return () => {
-      window.clearTimeout(fallback);
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [filter]);
+  }, [location.pathname, location.search]);
 
   const setCategory = (cat: GalleryCategory) => {
-    setFilter(cat);
     if (cat === "all") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ category: cat });
+      navigate("/gallery");
+      return;
     }
+    navigate(`/gallery?category=${cat}`);
   };
 
   const openLightbox = (img: GalleryImage) => {
@@ -121,7 +79,7 @@ export function GalleryPage() {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`shrink-0 px-4 py-3 text-xs uppercase tracking-[0.2em] transition-all min-h-11 ${
+                className={`min-h-11 shrink-0 px-4 py-3 text-xs uppercase tracking-[0.2em] transition-all ${
                   filter === cat
                     ? "bg-charcoal text-cream"
                     : "border border-charcoal/15 text-muted hover:border-gold hover:text-charcoal"
@@ -138,15 +96,11 @@ export function GalleryPage() {
         {filtered.length === 0 ? (
           <p className="mx-auto max-w-7xl text-muted">No photos in this category yet.</p>
         ) : (
-          <div
-            ref={gridRef}
-            className="mx-auto grid max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
-          >
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {filtered.map((img, i) => (
               <button
                 key={img.id}
                 type="button"
-                data-grid-item
                 onClick={() => openLightbox(img)}
                 className={`group relative overflow-hidden text-left ${
                   i % 7 === 0 ? "sm:col-span-2 sm:row-span-2" : ""

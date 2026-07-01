@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { ScrollTrigger } from "./lib/gsap";
+import { ScrollTrigger, killAllScrollTriggers } from "./lib/gsap";
 import { useLenis } from "./hooks/useLenis";
 import { Navigation } from "./components/Navigation";
 import { Preloader } from "./components/Preloader";
@@ -10,9 +10,12 @@ import { GalleryPage } from "./pages/GalleryPage";
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
-  useEffect(() => {
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+  useLayoutEffect(() => {
+    killAllScrollTriggers();
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
+  useEffect(() => {
     if (hash) {
       const el = document.querySelector(hash);
       if (el) {
@@ -20,8 +23,6 @@ function ScrollToTop() {
         return;
       }
     }
-
-    window.scrollTo(0, 0);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname, hash]);
 

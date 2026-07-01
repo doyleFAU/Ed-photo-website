@@ -12,4 +12,9 @@ export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+export function killAllScrollTriggers() {
+  ScrollTrigger.getAll().forEach((trigger) => trigger.kill(true));
+  ScrollTrigger.clearScrollMemory();
+}
+
 export { gsap, ScrollTrigger };

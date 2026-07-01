@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { gsap, prefersReducedMotion } from "../lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "../lib/gsap";
 import { hero } from "../data/content";
 import { imageUrl } from "../lib/images";
 
@@ -54,6 +54,12 @@ export function Hero({ ready }: { ready: boolean }) {
         scrub: true,
       },
     });
+
+    return () => {
+      ScrollTrigger.getAll().forEach((st) => {
+        if (st.trigger === section) st.kill(true);
+      });
+    };
   }, [ready]);
 
   return (
