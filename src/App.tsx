@@ -11,6 +11,8 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+
     if (hash) {
       const el = document.querySelector(hash);
       if (el) {
@@ -18,8 +20,9 @@ function ScrollToTop() {
         return;
       }
     }
+
     window.scrollTo(0, 0);
-    ScrollTrigger.refresh();
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname, hash]);
 
   return null;

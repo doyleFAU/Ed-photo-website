@@ -36,7 +36,7 @@ export function GalleryPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    ScrollTrigger.refresh();
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   }, []);
 
   useEffect(() => {
@@ -44,29 +44,32 @@ export function GalleryPage() {
     if (!grid || prefersReducedMotion()) return;
 
     const cards = grid.querySelectorAll("[data-grid-item]");
-    gsap.fromTo(
+    if (!cards.length) return;
+
+    const tween = gsap.fromTo(
       cards,
+      { opacity: 0, y: 28 },
       {
-        clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
-        opacity: 0.6,
-      },
-      {
-        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
         opacity: 1,
-        duration: 0.8,
-        stagger: 0.06,
+        y: 0,
+        duration: 0.7,
+        stagger: 0.05,
         ease: "power3.out",
         scrollTrigger: {
           trigger: grid,
-          start: "top 80%",
+          start: "top 85%",
         },
       },
     );
 
+    const fallback = window.setTimeout(() => {
+      gsap.set(cards, { clearProps: "opacity,transform" });
+    }, 1000);
+
     return () => {
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.trigger === grid) st.kill();
-      });
+      window.clearTimeout(fallback);
+      tween.scrollTrigger?.kill();
+      tween.kill();
     };
   }, [filter]);
 
