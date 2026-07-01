@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { gsap, prefersReducedMotion } from "../lib/gsap";
 import { services, clients } from "../data/content";
 
@@ -74,10 +75,11 @@ export function Services() {
 
         <div className="mt-4 divide-y divide-cream/10">
           {services.map((service, i) => (
-            <article
+            <Link
               key={service.title}
+              to={`/gallery?category=${service.category}`}
               data-service-row
-              className="group grid gap-4 py-10 transition-colors md:grid-cols-12 md:items-center md:gap-8 md:py-14"
+              className="group grid gap-4 py-10 transition-colors hover:bg-cream/[0.03] md:grid-cols-12 md:items-center md:gap-8 md:py-14"
             >
               <div className="md:col-span-2">
                 <span className="font-display text-5xl font-bold leading-none text-cream/15 transition-colors duration-500 group-hover:text-gold/50 md:text-7xl">
@@ -96,11 +98,11 @@ export function Services() {
               </p>
 
               <div className="hidden md:col-span-1 md:flex md:justify-end">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/15 text-cream/30 transition-all duration-500 group-hover:border-gold group-hover:text-gold">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/15 text-cream/30 transition-all duration-500 group-hover:border-gold group-hover:bg-gold group-hover:text-charcoal">
                   →
                 </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
 

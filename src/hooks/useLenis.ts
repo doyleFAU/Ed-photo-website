@@ -5,7 +5,9 @@ import { gsap, ScrollTrigger } from "../lib/gsap";
 export function useLenis() {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    if (reduced || coarsePointer || mobile) return;
 
     const lenis = new Lenis({
       duration: 1.2,

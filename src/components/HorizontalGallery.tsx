@@ -1,14 +1,31 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "../lib/gsap";
 import { featuredImages } from "../data/images";
 import { thumbUrl } from "../lib/images";
 
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [breakpoint]);
+
+  return isMobile;
+}
+
 export function HorizontalGallery() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
+    if (isMobile) return;
+
     const section = sectionRef.current;
     const track = trackRef.current;
     if (!section || !track) return;
@@ -76,26 +93,77 @@ export function HorizontalGallery() {
         if (st.trigger === section || st.vars.containerAnimation === tween) st.kill();
       });
     };
-  }, []);
+  }, [isMobile]);
+
+  const header = (
+    <div className={isMobile ? "px-6" : "absolute left-6 top-8 z-10 md:left-10 md:top-12"}>
+      <p className="text-xs uppercase tracking-[0.35em] text-gold">Selected Work</p>
+      <h2 className="mt-2 font-display text-3xl text-cream sm:text-4xl md:text-5xl">
+        {isMobile ? "Swipe the Collection" : "Scroll the Collection"}
+      </h2>
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <section className="relative bg-charcoal py-16">
+        {header}
+        <div
+          className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          data-lenis-prevent
+        >
+          {featuredImages.map((img, i) => (
+            <Link
+              key={img.id}
+              to={`/gallery?category=${img.category}`}
+              className="relative block h-[58vh] min-w-[85vw] shrink-0 snap-center overflow-hidden"
+            >
+              <img
+                src={thumbUrl(img.file)}
+                alt={img.title}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 p-5">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-gold-light">
+                  {String(i + 1).padStart(2, "0")} — {img.category}
+                </span>
+                <h3 className="mt-2 font-display text-xl font-semibold text-cream">
+                  {img.title}
+                </h3>
+              </div>
+            </Link>
+          ))}
+
+          <Link
+            to="/gallery"
+            className="flex h-[58vh] min-w-[70vw] shrink-0 snap-center flex-col items-center justify-center gap-4 text-cream"
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-cream/30">
+              →
+            </span>
+            <span className="text-xs uppercase tracking-[0.25em]">Full Gallery</span>
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={sectionRef} className="relative bg-charcoal">
-      <div className="absolute left-6 top-8 z-10 md:left-10 md:top-12">
-        <p className="text-xs uppercase tracking-[0.35em] text-gold">Selected Work</p>
-        <h2 className="mt-2 font-display text-4xl text-cream md:text-5xl">
-          Scroll the Collection
-        </h2>
-      </div>
+      {header}
 
       <div
         ref={trackRef}
         className="flex h-[100svh] items-center gap-6 px-6 pt-24 md:gap-8 md:px-10"
       >
         {featuredImages.map((img, i) => (
-          <article
+          <Link
             key={img.id}
+            to={`/gallery?category=${img.category}`}
             data-gallery-card
-            className="relative h-[55vh] w-[75vw] shrink-0 overflow-hidden md:h-[65vh] md:w-[45vw]"
+            className="relative block h-[55vh] w-[75vw] shrink-0 overflow-hidden md:h-[65vh] md:w-[45vw]"
           >
             <img
               src={thumbUrl(img.file)}
@@ -116,7 +184,7 @@ export function HorizontalGallery() {
                 {img.title}
               </h3>
             </div>
-          </article>
+          </Link>
         ))}
 
         <div className="flex h-[55vh] w-[40vw] shrink-0 items-center justify-center md:h-[65vh] md:w-[25vw]">

@@ -1,13 +1,17 @@
+import { useState } from "react";
 import { site } from "../data/content";
+import { buildMailtoUrl, isValidEmail, sanitizeText } from "../lib/security";
 
 export function Contact() {
+  const [error, setError] = useState("");
+
   return (
-    <section id="contact" className="px-6 py-24 md:px-10 md:py-32">
+    <section id="contact" className="px-4 py-20 safe-bottom sm:px-6 md:px-10 md:py-32">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-16 lg:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="text-xs uppercase tracking-[0.35em] text-gold">Contact</p>
-            <h2 className="mt-4 font-display text-4xl text-charcoal md:text-5xl">
+            <h2 className="mt-4 font-display text-3xl text-charcoal sm:text-4xl md:text-5xl">
               Let's discuss your next listing
             </h2>
             <p className="mt-6 max-w-md text-muted">
@@ -24,7 +28,7 @@ export function Contact() {
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">Phone</p>
                 <a
                   href={site.phoneHref}
-                  className="mt-1 block text-charcoal transition-colors hover:text-gold"
+                  className="mt-1 block min-h-11 py-1 text-charcoal transition-colors hover:text-gold"
                 >
                   {site.phone}
                 </a>
@@ -33,7 +37,7 @@ export function Contact() {
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">Email</p>
                 <a
                   href={site.emailHref}
-                  className="mt-1 block text-charcoal transition-colors hover:text-gold"
+                  className="mt-1 block min-h-11 break-all py-1 text-charcoal transition-colors hover:text-gold"
                 >
                   {site.email}
                 </a>
@@ -43,16 +47,49 @@ export function Contact() {
 
           <form
             className="space-y-6"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
+              setError("");
+
               const form = e.currentTarget;
               const data = new FormData(form);
-              const name = data.get("name");
-              const email = data.get("email");
-              const message = data.get("message");
-              window.location.href = `${site.emailHref}?subject=Photography Inquiry from ${name}&body=${encodeURIComponent(String(message))}%0A%0AFrom: ${email}`;
+
+              if (data.get("company")) return;
+
+              const name = sanitizeText(String(data.get("name") ?? ""), 80);
+              const email = sanitizeText(String(data.get("email") ?? ""), 254);
+              const message = sanitizeText(String(data.get("message") ?? ""), 2000);
+
+              if (!name || !message) {
+                setError("Please fill in your name and message.");
+                return;
+              }
+
+              if (!isValidEmail(email)) {
+                setError("Please enter a valid email address.");
+                return;
+              }
+
+              window.location.href = buildMailtoUrl({
+                to: site.emailHref,
+                name,
+                email,
+                message,
+              });
             }}
           >
+            <div className="absolute left-[-9999px] h-px w-px overflow-hidden" aria-hidden>
+              <label htmlFor="company">Company</label>
+              <input
+                id="company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
             <div>
               <label htmlFor="name" className="text-xs uppercase tracking-[0.2em] text-muted">
                 Name
@@ -61,7 +98,9 @@ export function Contact() {
                 id="name"
                 name="name"
                 required
-                className="mt-2 w-full border-b border-charcoal/20 bg-transparent py-3 outline-none transition-colors focus:border-gold"
+                autoComplete="name"
+                maxLength={80}
+                className="mt-2 w-full border-b border-charcoal/20 bg-transparent py-3 text-base outline-none transition-colors focus:border-gold"
               />
             </div>
             <div>
@@ -73,7 +112,10 @@ export function Contact() {
                 name="email"
                 type="email"
                 required
-                className="mt-2 w-full border-b border-charcoal/20 bg-transparent py-3 outline-none transition-colors focus:border-gold"
+                autoComplete="email"
+                inputMode="email"
+                maxLength={254}
+                className="mt-2 w-full border-b border-charcoal/20 bg-transparent py-3 text-base outline-none transition-colors focus:border-gold"
               />
             </div>
             <div>
@@ -85,12 +127,20 @@ export function Contact() {
                 name="message"
                 rows={4}
                 required
-                className="mt-2 w-full resize-none border-b border-charcoal/20 bg-transparent py-3 outline-none transition-colors focus:border-gold"
+                maxLength={2000}
+                className="mt-2 w-full resize-y border-b border-charcoal/20 bg-transparent py-3 text-base outline-none transition-colors focus:border-gold"
               />
             </div>
+
+            {error && (
+              <p className="text-sm text-charcoal" role="alert">
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-charcoal px-8 py-4 text-xs uppercase tracking-[0.2em] text-cream transition-colors hover:bg-gold hover:text-charcoal md:w-auto"
+              className="min-h-12 w-full bg-charcoal px-8 py-4 text-xs uppercase tracking-[0.2em] text-cream transition-colors hover:bg-gold hover:text-charcoal sm:w-auto"
             >
               Send Message
             </button>

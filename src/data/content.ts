@@ -21,7 +21,7 @@ export const aboutSections = [
     quote:
       "To photograph is to hold one's breath, when all faculties converge to capture fleeting reality. It's at that precise moment that mastering an image becomes a great physical and intellectual joy.",
     author: "Henri Cartier-Bresson",
-    image: "Living%20room%20palm%20beach.jpg",
+    image: "Living room palm beach.JPG",
     reveal: "left" as const,
   },
   {
@@ -29,7 +29,7 @@ export const aboutSections = [
     quote:
       "A good photograph is one that communicates a fact, touches the heart and leaves the viewer a changed person for having seen it. It is, in a word, effective.",
     author: "Irving Penn",
-    image: "dining%202.jpg",
+    image: "dining 2.JPG",
     reveal: "right" as const,
   },
   {
@@ -37,7 +37,7 @@ export const aboutSections = [
     quote:
       "To me, photography is an art of observation. It's about finding something interesting in an ordinary place… I've found it has little to do with the things you see and everything to do with the way you see them.",
     author: "Elliott Erwitt",
-    image: "backyard%20palms-08ca4f5.JPG",
+    image: "backyard palms.JPG",
     reveal: "left" as const,
   },
 ];
@@ -47,16 +47,25 @@ export const services = [
     title: "Interior Photography",
     description:
       "Natural light and precise composition that reveals scale, texture, and the lived elegance of every room.",
+    category: "interior" as const,
   },
   {
     title: "Exterior & Aerial",
     description:
       "Dramatic twilight, waterfront, and drone perspectives that situate each property in its Palm Beach context.",
+    category: "exterior" as const,
   },
   {
-    title: "Luxury Listings",
+    title: "Twilight Photography",
     description:
-      "Trusted by top brokerages for estates, penthouses, and waterfront homes from $5M to $30M+.",
+      "Golden-hour and blue-hour exteriors that give listings a cinematic presence after sunset.",
+    category: "twilight" as const,
+  },
+  {
+    title: "Aerial Photography",
+    description:
+      "Elevated perspectives that showcase waterfront settings, estate grounds, and neighborhood context.",
+    category: "aerial" as const,
   },
 ];
 

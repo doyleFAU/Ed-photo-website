@@ -63,11 +63,11 @@ export function Hero({ ready }: { ready: boolean }) {
     >
       <div ref={imageRef} className="absolute inset-0 origin-center scale-105">
         <img
-          src={imageUrl("fountain.jpg", 2400, 1600)}
+          src={imageUrl("fountain.JPG", 2400, 1600)}
           alt="Palm Beach estate fountain"
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/20 to-charcoal/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/40 to-charcoal/25" />
       </div>
 
       <div
@@ -77,12 +77,12 @@ export function Hero({ ready }: { ready: boolean }) {
         <div className="mx-auto max-w-7xl">
           <p
             data-hero-item
-            className="mb-6 text-xs uppercase tracking-[0.35em] text-gold-light"
+            className="mb-6 text-sm font-bold uppercase tracking-[0.35em] text-cream drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:text-base"
           >
             {hero.eyebrow}
           </p>
 
-          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,7rem)] font-medium leading-[0.92] tracking-tight text-cream">
+          <h1 className="max-w-4xl font-display text-[clamp(3rem,9vw,7rem)] font-bold leading-[0.92] tracking-tight text-cream drop-shadow-[0_2px_16px_rgba(0,0,0,0.5)]">
             {hero.headline.map((word, i) => (
               <span key={i} className="block overflow-hidden">
                 <span data-hero-item className="inline-block">
@@ -94,21 +94,21 @@ export function Hero({ ready }: { ready: boolean }) {
 
           <p
             data-hero-item
-            className="mt-8 max-w-xl text-balance text-base text-cream/80 md:text-lg"
+            className="mt-8 max-w-xl text-balance text-base font-medium text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] md:text-lg"
           >
             {hero.subline}
           </p>
 
-          <div data-hero-item className="mt-10 flex flex-wrap gap-4">
+          <div data-hero-item className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
             <Link
               to="/gallery"
-              className="bg-gold px-8 py-3.5 text-xs uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-gold-light"
+              className="flex min-h-12 items-center justify-center bg-gold px-8 py-3.5 text-center text-xs uppercase tracking-[0.2em] text-charcoal transition-colors hover:bg-gold-light"
             >
               View Portfolio
             </Link>
             <Link
               to="/#contact"
-              className="border border-cream/30 px-8 py-3.5 text-xs uppercase tracking-[0.2em] text-cream transition-colors hover:border-cream hover:bg-cream/10"
+              className="flex min-h-12 items-center justify-center border border-cream/30 px-8 py-3.5 text-center text-xs uppercase tracking-[0.2em] text-cream transition-colors hover:border-cream hover:bg-cream/10"
             >
               Get in Touch
             </Link>
